@@ -130,6 +130,11 @@ function horoscope_remove()
     if (is_object($cron)) {
         $cron->remove();
     }
+    // Suppression Clef API
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    config::remove('api', $pluginId);
+    config::remove("api::{$pluginId}::mode");
+    config::remove("api::{$pluginId}::restricted");
 }
 function removeLogicId($cmdDel)
 {
@@ -140,9 +145,4 @@ function removeLogicId($cmdDel)
             $cmd->remove();
         }
     }
-    // Suppression Clef API
-    $pluginId = basename(realpath(__DIR__ . '/..'));
-    config::remove('api', $pluginId);
-    config::remove("api::{$pluginId}::mode");
-    config::remove("api::{$pluginId}::restricted");
 }
