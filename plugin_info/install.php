@@ -20,20 +20,31 @@ require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 
 function horoscope_install()
 {
+    //Clef API    
     jeedom::getApiKey('horoscope');
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    config::save('api', config::genKey(), $pluginId);
+    config::save("api::{$pluginId}::mode", 'disable');
+    config::save("api::{$pluginId}::restricted", 1);
+
+    // Config CRON
+    config::save('functionality::cron::enable', 1, 'horoscope');
+    config::save('horoscope_use_http', false, 'horoscope');
 
     $cron = cron::byClassAndFunction('horoscope', 'pull');
     if (is_object($cron)) {
         $cron->remove();
     }
-
-    config::save('functionality::cron::enable', 1, 'horoscope');
-    config::save('horoscope_use_http', false, 'horoscope');
 }
 
 function horoscope_update()
 {
+    // Clef API
     jeedom::getApiKey('horoscope');
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    config::save('api', config::genKey(), $pluginId);
+    config::save("api::{$pluginId}::mode", 'disable');
+    config::save("api::{$pluginId}::restricted", 1);
 
     $cron = cron::byClassAndFunction('horoscope', 'pull');
     if (is_object($cron)) {
@@ -130,4 +141,9 @@ function removeLogicId($cmdDel)
             $cmd->remove();
         }
     }
+    // Suppression Clef API
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    config::remove('api', $pluginId);
+    config::remove("api::{$pluginId}::mode");
+    config::remove("api::{$pluginId}::restricted");
 }
