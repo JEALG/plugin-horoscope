@@ -1,0 +1,280 @@
+<div class="eqLogic eqLogic-widget allowResize hrw-widget hrw-#hrw_element# #eqLogic_class# #class#" data-eqType="#eqType#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" data-horoscope="#hrw_data#" style="width:#width#;height:#height#;#style#">
+	<center class="widget-name">
+		<span class="warning" title="#alert_name#"><i class='#alert_icon#'></i></span>
+		<span class="cmd refresh pull-right cursor" data-cmd_id="#refresh_id#"><i class="fas fa-sync"></i></span>
+		<span class="reportModeVisible">#name_display# <span class="object_name">#object_name#</span></span>
+		<a href="#eqLink#" class="reportModeHidden">#name_display# <span class="object_name">#object_name#</span></a>
+	</center>
+	<div class="hrw-body"></div>
+	<script>
+		(function() {
+			// Styles du widget (desktop/css/horoscope_widget.css du plugin), chargés une seule fois par page
+			if (!document.getElementById('hrw-widget-css')) {
+				var css = document.createElement('link');
+				css.id = 'hrw-widget-css';
+				css.rel = 'stylesheet';
+				css.href = '#hrw_css#'; // adresse avec la version (date du fichier) : nouveau style chargé après une mise à jour
+				document.head.appendChild(css);
+			}
+			var root = document.querySelector('.eqLogic[data-eqLogic_uid="#uid#"]');
+			if (!root) return;
+			// Rafraîchir : exécute la commande "refresh" de l'équipement ; icône retirée si l'équipement n'a pas de commande "refresh"
+			var refresh = root.querySelector('.widget-name .refresh');
+			if (refresh) {
+				if ('#refresh_id#' === '') {
+					refresh.remove();
+				} else {
+					refresh.onclick = function(event) {
+						event.stopPropagation();
+						jeedom.cmd.execute({id: '#refresh_id#'});
+					};
+				}
+			}
+			var d = {};
+			try { d = JSON.parse(root.getAttribute('data-horoscope') || '{}'); } catch (e) { return; }
+			var T = d.txt || {};
+			var body = root.querySelector('.hrw-body');
+			var el = function(tag, css, text) {
+				var node = document.createElement(tag);
+				if (css) node.className = css;
+				if (text !== undefined) node.textContent = text;
+				return node;
+			};
+			// Valeurs : fonctions de mise à jour par commande info
+			var val = {}, painters = {};
+			var watch = function(ref, paint) {
+				if (!ref) return;
+				if (!(ref.id in val)) val[ref.id] = ref.value;
+				if (!painters[ref.id]) {
+					painters[ref.id] = [];
+					jeedom.cmd.addUpdateFunction(ref.id, function(_options) {
+						if (!document.body.contains(root)) return;
+						val[ref.id] = String(_options.value);
+						painters[ref.id].forEach(function(fn) { fn(); });
+					});
+				}
+				painters[ref.id].push(paint);
+			};
+			var get = function(ref) { return ref ? String(val[ref.id] !== undefined ? val[ref.id] : ref.value).trim() : ''; };
+			// Thème sombre de Jeedom : image du signe en version sombre
+			var dark = function() {
+				return /dark/i.test(document.body.getAttribute('data-theme') || '');
+			};
+			// Texte long : limité à quelques lignes, bouton Lire la suite / Réduire s'il dépasse
+			var clampText = function(node, toggle) {
+				var check = function() {
+					if (node.classList.contains('hrw-open')) return;
+					toggle.style.display = (node.scrollHeight > node.clientHeight + 2) ? '' : 'none';
+				};
+				toggle.onclick = function(event) {
+					event.stopPropagation();
+					var open = node.classList.toggle('hrw-open');
+					toggle.textContent = open ? T.less : T.more;
+					if (!open) check();
+				};
+				toggle.textContent = T.more;
+				setTimeout(check, 0);
+				return check;
+			};
+			var S = d.sign || {};
+			// En-tête : image du signe, nom, dates, élément, période et date de l'horoscope
+			var hero = el('div', 'hrw-hero');
+			var art = el('div', 'hrw-art');
+			var img = el('img', 'hrw-img');
+			img.alt = S.name || '';
+			img.src = S.img + (dark() ? '_dark.png' : '.png');
+			art.appendChild(img);
+			hero.appendChild(art);
+			var main = el('div', 'hrw-main');
+			main.appendChild(el('div', 'hrw-name', S.name || ''));
+			if (S.dates) main.appendChild(el('div', 'hrw-dates', S.dates));
+			var badges = el('div', 'hrw-badges');
+			var element = el('span', 'hrw-badge hrw-badge-element');
+			element.appendChild(el('i', S.elementIcon || ''));
+			element.appendChild(document.createTextNode(' ' + (S.elementName || '')));
+			element.title = T.element + ' : ' + (S.elementName || '');
+			badges.appendChild(element);
+			badges.appendChild(el('span', 'hrw-badge', d.period || ''));
+			if (d.date) {
+				var date = el('span', 'hrw-badge hrw-badge-date');
+				var paintDate = function() {
+					var value = get(d.date);
+					date.style.display = (value === '') ? 'none' : '';
+					date.textContent = value.replace(/-/g, '/');
+				};
+				paintDate();
+				watch(d.date, paintDate);
+				badges.appendChild(date);
+			}
+			main.appendChild(badges);
+			hero.appendChild(main);
+			body.appendChild(hero);
+			// Texte de l'horoscope : traduction (Freehoroscope) avec bouton Texte original / Traduction, sinon texte du site
+			var card = el('div', 'hrw-card');
+			var text = el('div', 'hrw-text hrw-clamp');
+			card.appendChild(text);
+			var tools = el('div', 'hrw-tools');
+			var more = el('span', 'hrw-link');
+			tools.appendChild(more);
+			var showOriginal = false;
+			var swap = null;
+			if (d.fr) {
+				swap = el('span', 'hrw-link hrw-swap');
+				swap.onclick = function(event) {
+					event.stopPropagation();
+					showOriginal = !showOriginal;
+					paintText();
+				};
+				tools.appendChild(swap);
+			}
+			card.appendChild(tools);
+			var check = clampText(text, more);
+			var paintText = function() {
+				var fr = get(d.fr);
+				var original = get(d.text);
+				var useFr = !!d.fr && fr !== '' && fr !== original && !showOriginal;
+				var value = useFr ? fr : original;
+				text.textContent = (value === '') ? T.empty : value;
+				text.classList.toggle('hrw-none', value === '');
+				if (swap) {
+					swap.style.display = (fr !== '' && fr !== original) ? '' : 'none';
+					swap.textContent = showOriginal ? T.translation : T.original;
+				}
+				check();
+			};
+			paintText();
+			watch(d.text, paintText);
+			watch(d.fr, paintText);
+			body.appendChild(card);
+			// Chance du jour : nombres en pastilles, couleur (pastille de la couleur et nom) ; bloc masqué tant qu'il n'y a pas de valeur
+			var L = d.lucky || {};
+			if (L.numbers || L.color) {
+				var lucky = el('div', 'hrw-lucky');
+				var luckyHead = el('span', 'hrw-lucky-head');
+				luckyHead.appendChild(el('i', 'fas fa-star hrw-lucky-icon'));
+				luckyHead.appendChild(document.createTextNode(' ' + T.lucky));
+				lucky.appendChild(luckyHead);
+				var nums = el('span', 'hrw-lucky-numbers');
+				nums.title = T.numbers;
+				var color = el('span', 'hrw-lucky-color');
+				color.title = T.color;
+				var dot = el('span', 'hrw-color-dot');
+				var colorName = el('span', 'hrw-color-name');
+				color.appendChild(dot);
+				color.appendChild(colorName);
+				if (L.numbers) lucky.appendChild(nums);
+				if (L.color) lucky.appendChild(color);
+				var paintLucky = function() {
+					nums.textContent = '';
+					get(L.numbers).split(',').forEach(function(number) {
+						number = number.trim();
+						if (number !== '') nums.appendChild(el('span', 'hrw-num', number));
+					});
+					var hex = get(L.hex);
+					var valid = /^#[0-9a-f]{6}$/i.test(hex);
+					dot.style.display = valid ? '' : 'none';
+					dot.style.background = valid ? hex : '';
+					colorName.textContent = get(L.color);
+					color.style.display = (L.color && (valid || get(L.color) !== '')) ? '' : 'none';
+					lucky.style.display = (nums.children.length || color.style.display === '') ? '' : 'none';
+				};
+				paintLucky();
+				watch(L.numbers, paintLucky);
+				watch(L.color, paintLucky);
+				watch(L.hex, paintLucky);
+				body.appendChild(lucky);
+			}
+			// Lune et planète du jour : dessin de la Lune (partie éclairée), phase, signe de la Lune, prochaines pleine et nouvelle lunes, signification ; planète du jour à droite
+			var M = d.moon || {};
+			if (M.phase || M.sign || M.meaning || M.nextFull || M.nextNew || M.planet) {
+				var moon = el('div', 'hrw-moon');
+				var moonHead = el('div', 'hrw-moon-head');
+				var NS = 'http://www.w3.org/2000/svg';
+				var svg = document.createElementNS(NS, 'svg');
+				svg.setAttribute('viewBox', '0 0 40 40');
+				svg.setAttribute('class', 'hrw-moon-svg');
+				var disc = document.createElementNS(NS, 'circle');
+				disc.setAttribute('cx', 20);
+				disc.setAttribute('cy', 20);
+				disc.setAttribute('r', 17);
+				disc.setAttribute('class', 'hrw-moon-dark');
+				svg.appendChild(disc);
+				var lit = document.createElementNS(NS, 'path');
+				lit.setAttribute('class', 'hrw-moon-lit');
+				svg.appendChild(lit);
+				moonHead.appendChild(svg);
+				var moonTexts = el('div', 'hrw-moon-texts');
+				var moonPhase = el('div', 'hrw-moon-phase');
+				var moonSign = el('div', 'hrw-moon-sign');
+				moonTexts.appendChild(moonPhase);
+				moonTexts.appendChild(moonSign);
+				moonHead.appendChild(moonTexts);
+				// Planète du jour : symbole de la planète du jour de la semaine (dimanche : Soleil ... samedi : Saturne) et nom
+				var planet = el('span', 'hrw-planet');
+				planet.title = T.planet;
+				moonHead.appendChild(planet);
+				moon.appendChild(moonHead);
+				var moonNext = el('div', 'hrw-moon-next');
+				moon.appendChild(moonNext);
+				var moonMeaning = el('div', 'hrw-moon-meaning');
+				moon.appendChild(moonMeaning);
+				// Partie éclairée : demi-cercle du côté éclairé (droite quand la Lune croît, gauche quand elle décroît) et terminateur en demi-ellipse
+				var drawMoon = function(k, waxing) {
+					var rx = 17 * Math.abs(2 * k - 1);
+					var sweep1 = waxing ? 1 : 0;
+					var sweep2 = waxing ? (k > 0.5 ? 1 : 0) : (k > 0.5 ? 0 : 1);
+					lit.setAttribute('d', 'M20 3 A17 17 0 0 ' + sweep1 + ' 20 37 A' + rx.toFixed(2) + ' 17 0 0 ' + sweep2 + ' 20 3 Z');
+				};
+				var paintMoon = function() {
+					var illumination = parseFloat(get(M.illumination));
+					var phase = parseFloat(get(M.value));
+					var known = !isNaN(illumination);
+					svg.style.display = known ? '' : 'none';
+					if (known) drawMoon(Math.max(0, Math.min(100, illumination)) / 100, isNaN(phase) ? true : phase < 0.5);
+					svg.setAttribute('aria-label', known ? T.illumination + ' : ' + Math.round(illumination) + ' %' : '');
+					moonPhase.textContent = (M.phase && get(M.phase) !== '') ? get(M.phase) : '';
+					// Signe de la Lune et partie éclairée sur la 2e ligne
+					var signLine = [];
+					if (M.sign && get(M.sign) !== '') signLine.push(T.moonSign.replace('%s', get(M.sign)));
+					if (known) signLine.push(Math.round(illumination) + ' %');
+					moonSign.textContent = signLine.join(' · ');
+					moonSign.title = known ? T.illumination + ' : ' + Math.round(illumination) + ' %' : '';
+					// Prochaines pleine et nouvelle lunes : un bloc chacune, sans coupure à l'intérieur
+					var next = [];
+					if (M.nextFull && get(M.nextFull) !== '') next.push(T.nextFull + ' : ' + get(M.nextFull));
+					if (M.nextNew && get(M.nextNew) !== '') next.push(T.nextNew + ' : ' + get(M.nextNew));
+					moonNext.textContent = '';
+					next.forEach(function(text) { moonNext.appendChild(el('span', '', text)); });
+					moonNext.style.display = next.length ? '' : 'none';
+					moonMeaning.textContent = M.meaning ? get(M.meaning) : '';
+					moonMeaning.style.display = moonMeaning.textContent ? '' : 'none';
+					var planetName = M.planet ? get(M.planet) : '';
+					planet.textContent = planetName ? ['☉', '☽', '♂', '☿', '♃', '♀', '♄'][new Date().getDay()] + ' ' + planetName : '';
+					planet.style.display = planetName ? '' : 'none';
+					moon.style.display = (known || moonPhase.textContent || moonSign.textContent || next.length || moonMeaning.textContent || planetName) ? '' : 'none';
+				};
+				paintMoon();
+				['phase', 'illumination', 'value', 'sign', 'meaning', 'nextFull', 'nextNew', 'planet'].forEach(function(key) { watch(M[key], paintMoon); });
+				body.appendChild(moon);
+			}
+			// Sources : site de l'horoscope et mentions demandées par les sites des autres données, liens vers les sites (nouvel onglet)
+			if ((d.credits || []).length) {
+				var source = el('div', 'hrw-source', T.source + ' : ');
+				d.credits.forEach(function(credit, index) {
+					if (index) source.appendChild(document.createTextNode(' · '));
+					if (!credit.url) {
+						source.appendChild(document.createTextNode(credit.label));
+						return;
+					}
+					var link = el('a', '', credit.label);
+					link.href = credit.url;
+					link.target = '_blank';
+					link.rel = 'noopener noreferrer';
+					link.onclick = function(event) { event.stopPropagation(); };
+					source.appendChild(link);
+				});
+				body.appendChild(source);
+			}
+		})();
+	</script>
+</div>

@@ -29,7 +29,6 @@ function horoscope_install()
 
     // Config CRON
     config::save('functionality::cron::enable', 1, 'horoscope');
-    config::save('horoscope_use_http', false, 'horoscope');
 
     $cron = cron::byClassAndFunction('horoscope', 'pull');
     if (is_object($cron)) {
@@ -50,64 +49,61 @@ function horoscope_update()
         $cron->remove();
     }
     config::save('functionality::cron::enable', 1, 'horoscope');
-    $plugin = plugin::byId('horoscope');
-    $eqLogics = eqLogic::byType($plugin->getId());
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 1/5 :/fg:───▶︎ ' . (__('Mise en place des nouveautés', __FILE__)));
-    // foreach ($eqLogics as $eqLogic) {
-    //}
+    horoscope_removeOldFiles();
 
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 2/5 :/fg:───▶︎ ' . (__('Netoyage suite changement source', __FILE__)));
-    removeLogicId('Amour');
-    removeLogicId('Argent');
-    removeLogicId('Santé');
-    removeLogicId('Travail');
-    removeLogicId('Famille');
-    removeLogicId('Viesociale');
-    removeLogicId('Nombredechance');
-    removeLogicId('Clindoeil');
-    removeLogicId('Citationdujour');
-
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 3/5 :/fg:───▶︎ ' . (__('Sauvegarde des équipements', __FILE__)));
-
-    //resave eqLogics for new cmd:
-    try {
-        $eqs = eqLogic::byType('horoscope');
-        foreach ($eqs as $eq) {
-            $type = explode('_', $eq->getConfiguration('type_horoscope'), 2)[0];
-            if ($eq->getConfiguration('type_horoscope') === 'astro_jour' || $eq->getConfiguration('type_horoscope') === 'sigastra_day') {
-                log::add('Freebox_OS', 'debug', '│ ' . (__('Remplacement source', __FILE__)) . $type . ' - ' . (__('Jour par', __FILE__)) . 'astroway.info - ' . (__('Jour', __FILE__)));
-                $eq->setConfiguration('type_horoscope', 'APIastroway_daily');
-            }
-            if ($eq->getConfiguration('type_horoscope') === 'astro_hebdo') {
-                log::add('Freebox_OS', 'debug', '│ ' . (__('Remplacement source', __FILE__)) . $type . ' - ' . (__('Hebdomadaire par', __FILE__)) . 'astroway.info - ' . (__('Hebdomadaire', __FILE__)));
-                $eq->setConfiguration('type_horoscope', 'APIastroway_weekly');
-            }
-            if ($eq->getConfiguration('type_horoscope') === 'astro_jour_hebdo') {
-                log::add('Freebox_OS', 'debug', '│ ' . (__('Remplacement source', __FILE__)) . $type . ' - ' . (__('Jour et Hebdomadaire par', __FILE__)) . 'astroway.info - ' . (__('Hebdomadaire', __FILE__)));
-                $eq->setConfiguration('type_horoscope', 'APIastroway_weekly');
-            }
-            $eq->save(true);
+    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 1/3 :/fg:───▶︎ ' . (__('Mise en place des nouveautés', __FILE__)));
+    // Option "Utiliser le http au lieu du https" retirée (servait uniquement au site Astroo)
+    config::remove('horoscope_use_http', 'horoscope');
+    // Sites Astroo et Sigastra retirés : remplacés par Astroway (Sigastra demande une clé partenaire depuis le 15/10/2026)
+    $types = array(
+        'astro_jour' => 'APIastroway_daily',
+        'sigastra_day' => 'APIastroway_daily',
+        'sigastra_weekly' => 'APIastroway_weekly',
+        'sigastra_monthly' => 'APIastroway_monthly',
+        'astro_hebdo' => 'APIastroway_weekly',
+        'astro_jour_hebdo' => 'APIastroway_weekly',
+    );
+    foreach (eqLogic::byType('horoscope') as $eqLogic) {
+        $type = (string) $eqLogic->getConfiguration('type_horoscope');
+        if (isset($types[$type])) {
+            $eqLogic->setConfiguration('type_horoscope', $types[$type]);
+            $eqLogic->save(true);
+            log::add('horoscope', 'debug', '│ ───▶︎ ' . $eqLogic->getHumanName() . ' : ' . __('Remplacement source', __FILE__) . ' ' . $type . ' ───▶︎ ' . $types[$type]);
         }
-    } catch (Exception $e) {
-        $e = print_r($e, 1);
-        log::add('horoscope', 'error', 'horoscope update ERROR : ' . $e);
-    }
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 4/5 :/fg:───▶︎ ' . (__('Création ou mise à jour des variables nécessaire pour le plugin', __FILE__)));
-    $Config_KEY = 'horoscope_use_http';
-    $Config_value = false;
-    $Config = config::byKey($Config_KEY, 'horoscope');
-    if (empty($Config)) {
-        config::save($Config_KEY, $Config_value, 'horoscope');
+        // Langue de l'horoscope (nouveau réglage) : langue de Jeedom, ou français si elle n'est pas dans la liste
+        if ((string) $eqLogic->getConfiguration('lang') === '') {
+            $eqLogic->setConfiguration('lang', horoscope::defaultLang());
+            $eqLogic->save(true);
+            log::add('horoscope', 'debug', '│ ───▶︎ ' . $eqLogic->getHumanName() . ' : ' . __('Langue de l\'horoscope', __FILE__) . ' ───▶︎ ' . $eqLogic->getConfiguration('lang'));
+        }
     }
 
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 5/5 :/fg:───▶︎ ' . (__('Mise à jour des équipements', __FILE__)));
-    //message::add('Plugin Horoscope', 'Le flux RSS ne fonctionne plus, le plugin est donc non fonctionnel - désolé');
-    foreach (eqLogic::byType('horoscope') as $horoscope) {
-        $horoscope->getInformations();
+    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 2/3 :/fg:───▶︎ ' . (__('Netoyage suite changement source', __FILE__)));
+    // Anciennes commandes des sites remplacés : RSS (Amour, Argent...), Astroo (horoscope hebdomadaire par décan), Sigastra (rubriques et notes)
+    foreach (array('Amour', 'Argent', 'Santé', 'Travail', 'Famille', 'Viesociale', 'Nombredechance', 'Clindoeil', 'Citationdujour', 'date_hebdo', '1_DECAN', '2_DECAN', '3_DECAN', 'url_weekly', 'loveLine', 'workLine', 'energyLine', 'advice', 'love', 'work', 'energy') as $logicalId) {
+        horoscope_removeLogicId($logicalId);
+    }
+    // Horoscope traduit (logicalId horoscope_FR) : uniquement pour les textes anglais (Freehoroscopeapi), jamais mis à jour pour les autres sites
+    foreach (eqLogic::byType('horoscope') as $eqLogic) {
+        $cmd = $eqLogic->getCmd('info', 'horoscope_FR');
+        if (is_object($cmd) && stripos((string) $eqLogic->getConfiguration('type_horoscope'), 'freehoroscopeapi') === false) {
+            $cmd->remove();
+        }
+    }
+
+    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 3/3 :/fg:───▶︎ ' . (__('Sauvegarde des équipements', __FILE__)));
+    // Sauvegarde complète (postSave) : nouvelles commandes créées puis horoscope mis à jour pour les équipements actifs
+    // Erreur d'un équipement (configuration incomplète, site indisponible) déjà ajoutée au log par le plugin : la mise à jour continue avec les suivants
+    foreach (eqLogic::byType('horoscope') as $eq) {
+        try {
+            $eq->save();
+        } catch (Throwable $e) {
+        }
     }
 }
 
-function updateLogicalId($eqLogic, $from, $to = null, $SubType = null)
+// Fonctions préfixées par l'id du plugin : pas de conflit avec les mêmes fonctions d'un autre plugin chargées dans le même processus PHP
+function horoscope_updateLogicalId($eqLogic, $from, $to = null, $SubType = null)
 {
     //  Fonction pour renommer une commande
     $cmd = $eqLogic->getCmd(null, $from);
@@ -124,6 +120,46 @@ function updateLogicalId($eqLogic, $from, $to = null, $SubType = null)
     }
 }
 
+// Fichiers des anciennes versions supprimés à la mise à jour (la mise à jour du plugin ne retire pas les fichiers absents de la nouvelle version)
+function horoscope_removeOldFiles()
+{
+    $oldFiles = array(
+        // Fichier de présentation du dépôt GitHub, inutile dans Jeedom
+        'README.md',
+        // Configuration du plugin : seule option (http au lieu de https) retirée avec le site Astroo
+        'plugin_info/configuration.php',
+        // Fichier ajax sans action utilisée par le plugin
+        'core/ajax/horoscope.ajax.php',
+        // Anciennes images noires des signes de la page de configuration (remplacées par les cartes core/config/img)
+        'core/img/belier.png',
+        'core/img/taureau.png',
+        'core/img/gemeaux.png',
+        'core/img/cancer.png',
+        'core/img/lion.png',
+        'core/img/vierge.png',
+        'core/img/balance.png',
+        'core/img/scorpion.png',
+        'core/img/sagittaire.png',
+        'core/img/capricorne.png',
+        'core/img/verseau.png',
+        'core/img/poissons.png',
+        'core/img/default.png',
+    );
+    $root = dirname(__FILE__) . '/../';
+    foreach ($oldFiles as $oldFile) {
+        if (!file_exists($root . $oldFile)) {
+            continue;
+        }
+        unlink($root . $oldFile);
+        log::add('horoscope', 'debug', '| :fg-info:───▶︎ ' . __('Suppression du fichier', __FILE__) . ' ::/fg: ' . $oldFile);
+        // Dossier vidé par la suppression retiré lui aussi (jamais la racine du plugin)
+        $dir = dirname($root . $oldFile);
+        if (realpath($dir) !== realpath($root) && count(scandir($dir)) == 2) {
+            rmdir($dir);
+        }
+    }
+}
+
 function horoscope_remove()
 {
     $cron = cron::byClassAndFunction('horoscope', 'pull');
@@ -136,10 +172,10 @@ function horoscope_remove()
     config::remove("api::{$pluginId}::mode");
     config::remove("api::{$pluginId}::restricted");
 }
-function removeLogicId($cmdDel)
+// Commande $cmdDel (logicalId) supprimée de tous les équipements
+function horoscope_removeLogicId($cmdDel)
 {
-    $eqLogics = eqLogic::byType('horoscope');
-    foreach ($eqLogics as $eqLogic) {
+    foreach (eqLogic::byType('horoscope') as $eqLogic) {
         $cmd = $eqLogic->getCmd(null, $cmdDel);
         if (is_object($cmd)) {
             $cmd->remove();

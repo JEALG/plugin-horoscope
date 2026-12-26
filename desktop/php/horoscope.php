@@ -27,7 +27,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
         <legend><i class="fas fa-address-card"></i> {{Mes Horoscopes}}</legend>
         <?php
         if (count($eqLogics) == 0) {
-            echo '<br><div class="text-center" style="font-size:1.2em;font-weight:bold;">{{Aucun équipement Template trouvé, cliquer sur "Ajouter" pour commencer}}</div>';
+            echo '<br><div class="text-center" style="font-size:1.2em;font-weight:bold;">{{Aucun équipement Horoscope trouvé, cliquer sur "Ajouter" pour commencer}}</div>';
         } else {
             // Champ de recherche
             echo '<div class="input-group" style="margin:5px;">';
@@ -133,7 +133,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
                                     <sup><i class="fas fa-question-circle" title="{{Choisir un signe zodiaque}}"></i></sup>
                                 </label>
                                 <div class="col-sm-7">
-                                    <select id="type_calcul" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="signe">
+                                    <select id="sel_signe" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="signe">
                                         <option value=''>{{Aucun}}</option>
                                         <option value='balance'>{{Balance}}</option>
                                         <option value='belier'>{{Bélier}}</option>
@@ -155,7 +155,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
                                     <sup><i class="fas fa-question-circle" title="{{Source de l'horoscope}}"></i></sup>
                                 </label>
                                 <div class="col-sm-7">
-                                    <select id="type_calcul" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="type_horoscope">
+                                    <select id="sel_type_horoscope" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="type_horoscope">
                                         <option value=''>{{Aucun}}</option>
                                         <optgroup label="astroway.info">
                                             <option value='APIastroway_daily'>Astroway - {{Jour}}</option>
@@ -163,15 +163,31 @@ $eqLogics = eqLogic::byType($plugin->getId());
                                             <option value='APIastroway_monthly'>Astroway - {{Mensuel}}</option>
                                         </optgroup>
                                         <optgroup label="freehoroscopeapi.com">
-                                            <option value='freehoroscopeapi_daily'>Freehoroscope - {{Jour - En anglais et traduction en Français}}</option>
-                                            <option value='freehoroscopeapi_weekly'>Freehoroscope - {{Hebdomadaire - En anglais et traduction en Français}}</option>
-                                            <option value='freehoroscopeapi_monthly'>Freehoroscope - {{Mensuel - En anglais et traduction en Français}}</option>
+                                            <option value='freehoroscopeapi_daily'>Freehoroscope - {{Jour}}</option>
+                                            <option value='freehoroscopeapi_weekly'>Freehoroscope - {{Hebdomadaire}}</option>
+                                            <option value='freehoroscopeapi_monthly'>Freehoroscope - {{Mensuel}}</option>
                                         </optgroup>
-                                        <!-- <optgroup label="sigastra">
-                                            <option value='sigastra_day'>Sigastra - {{Jour}}</option>
-                                            <option value='sigastra_weekly'>Sigastra - {{Hebdomadaire}}</option>
-                                            <option value='sigastra_monthly'>Sigastra - {{Mensuel}}</option>
-                                        </optgroup> -->
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Langue de l'horoscope : texte Astroway ou traduction Freehoroscope (affichée par desktop/js/horoscope.js quand un type est choisi) -->
+                            <div class="form-group" id="horoscope_lang" style="display:none">
+                                <label class="col-sm-4 control-label">{{Langue de l'horoscope}}
+                                    <sup><i class="fas fa-question-circle" title="{{Langue du texte de l'horoscope : texte du site (Astroway) ou traduction du texte anglais (Freehoroscope). Nouvel équipement : langue de Jeedom, ou français si elle n'est pas dans la liste}}"></i></sup>
+                                </label>
+                                <div class="col-sm-7">
+                                    <!-- data-default : langue de Jeedom (français si elle n'est pas dans la liste), sélectionnée si l'équipement n'a pas encore de langue -->
+                                    <select id="sel_lang" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="lang" data-default="<?php echo horoscope::defaultLang(); ?>">
+                                        <option value='fr'>Français</option>
+                                        <option value='en'>English</option>
+                                        <option value='de'>Deutsch</option>
+                                        <option value='es'>Español</option>
+                                        <option value='it'>Italiano</option>
+                                        <option value='pt'>Português</option>
+                                        <option value='nl'>Nederlands</option>
+                                        <option value='pl'>Polski</option>
+                                        <option value='ru'>Русский</option>
+                                        <option value='uk'>Українська</option>
                                     </select>
                                 </div>
                             </div>
@@ -199,7 +215,36 @@ $eqLogics = eqLogic::byType($plugin->getId());
                             <div class="form-group">
                                 <label class="col-sm-4 control-label"></label>
                                 <div class="col-sm-7 text-center">
-                                    <img src="plugins/horoscope/core/img/default.png" data-original=".jpg" id="img_device" class="img-responsive" style="width:120px" onerror="this.src='plugins/horoscope/core/img/default.png'" />
+                                    <img src="plugins/horoscope/plugin_info/horoscope_icon.png" id="img_device" class="img-responsive" style="width:120px" onerror="this.src='plugins/horoscope/plugin_info/horoscope_icon.png'" />
+                                </div>
+                            </div>
+                            <!-- Quotas : compteur des requêtes du plugin (tous équipements) à l'ouverture de la page ; sites et usages selon le type de l'équipement (desktop/js/horoscope.js) -->
+                            <div class="form-group" id="horoscope_quotas" style="display:none">
+                                <label class="col-sm-4 control-label">{{Quotas}}
+                                    <sup><i class="fas fa-question-circle" title="{{Requêtes envoyées par le plugin (tous équipements) dans l'heure et dans la journée en cours, et limites de sécurité au-delà desquelles le plugin n'envoie plus de requête vers le site. Valeurs à l'ouverture de la page}}"></i></sup>
+                                </label>
+                                <div class="col-sm-7">
+                                    <?php
+                                    $count = horoscope::requestCount();
+                                    foreach ($count['sites'] as $site => $used) {
+                                        $limits = horoscope::REQUEST_LIMITS[$site];
+                                        echo '<div class="hrq-site" data-site="' . $site . '">';
+                                        $name = isset(horoscope::SITES[$site]) ? '<a href="' . horoscope::SITES[$site] . '" target="_blank" rel="noopener">' . $site . '</a>' : $site;
+                                        echo '<div class="hrq-head"><b>' . $name . '</b> <span class="hrq-usage"></span></div>';
+                                        $rows = array('hour' => '{{Heure}}', 'day' => '{{Jour}}');
+                                        if (isset($limits['chars'])) {
+                                            $rows['chars'] = '{{Caractères}}';
+                                        }
+                                        foreach ($rows as $key => $label) {
+                                            $percent = min(100, round($used[$key] * 100 / max(1, $limits[$key])));
+                                            $color = ($percent >= 100) ? 'danger' : (($percent >= 75) ? 'warning' : 'success');
+                                            echo '<div class="hrq-row"><span class="hrq-label">' . $label . '</span>';
+                                            echo '<div class="progress hrq-bar"><div class="progress-bar progress-bar-' . $color . '" style="width:' . $percent . '%"></div></div>';
+                                            echo '<span class="hrq-value">' . $used[$key] . ' / ' . $limits[$key] . '</span></div>';
+                                        }
+                                        echo '</div>';
+                                    }
+                                    ?>
                                 </div>
                             </div>
                         </div>
@@ -231,6 +276,16 @@ $eqLogics = eqLogic::byType($plugin->getId());
         </div><!-- /.tab-content -->
     </div><!-- /.eqLogic -->
 </div><!-- /.row row-overflow -->
+<style>
+    /* Quotas sous l'image de l'équipement */
+    #horoscope_quotas .hrq-site { margin-bottom: 8px; }
+    #horoscope_quotas .hrq-head a { color: inherit; text-decoration: underline; }
+    #horoscope_quotas .hrq-usage { font-size: 11px; opacity: .65; }
+    #horoscope_quotas .hrq-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    #horoscope_quotas .hrq-label { flex: 0 0 70px; opacity: .8; }
+    #horoscope_quotas .hrq-bar { flex: 1; height: 8px; margin: 0; }
+    #horoscope_quotas .hrq-value { flex: 0 0 85px; text-align: right; white-space: nowrap; }
+</style>
 <?php
 include_file('desktop', 'horoscope', 'js', 'horoscope');
 include_file('core', 'plugin.template', 'js');
