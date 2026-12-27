@@ -21,6 +21,9 @@ body[data-theme*="Dark"] .hrw-widget.hrw-eau, body[data-theme*="dark"] .hrw-widg
 /* ---------- Structure ---------- */
 .hrw-widget { min-width: 260px; }
 .hrw-widget .hrw-body { padding: 6px 10px 10px; display: flex; flex-direction: column; gap: 8px; text-align: left; container-type: inline-size; } /* tailles en cqw : suivent la largeur de la tuile */
+/* Taille du texte selon la largeur de la tuile : --hrw-u = 1 px pour un contenu de 340 px (texte de base de 10 à 16 px) ; tailles du widget en calc(N * --hrw-u) */
+.hrw-widget .hrw-body { --hrw-u: calc(clamp(10px, 3.5cqw, 16px) / 12); }
+.hrw-widget .hrw-body > * { font-size: calc(12 * var(--hrw-u)); }
 
 /* ---------- En-tête : image du signe, nom, dates, badges ---------- */
 .hrw-widget .hrw-hero { display: flex; align-items: center; gap: 12px; }
@@ -29,10 +32,10 @@ body[data-theme*="Dark"] .hrw-widget.hrw-eau, body[data-theme*="dark"] .hrw-widg
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hrw-c1) 35%, transparent); }
 .hrw-widget .hrw-img { width: 80%; height: 80%; object-fit: contain; }
 .hrw-widget .hrw-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.hrw-widget .hrw-name { font-size: 22px; font-weight: bold; line-height: 1.1; color: var(--hrw-c1); }
-.hrw-widget .hrw-dates { font-size: 11px; opacity: .65; }
+.hrw-widget .hrw-name { font-size: calc(22 * var(--hrw-u)); font-weight: bold; line-height: 1.1; color: var(--hrw-c1); }
+.hrw-widget .hrw-dates { font-size: calc(11 * var(--hrw-u)); opacity: .65; }
 .hrw-widget .hrw-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.hrw-widget .hrw-badge { font-size: 10px; line-height: 1; padding: 4px 7px; border-radius: 10px; white-space: nowrap;
+.hrw-widget .hrw-badge { font-size: calc(10 * var(--hrw-u)); line-height: 1; padding: 4px 7px; border-radius: 10px; white-space: nowrap;
     background: rgba(var(--contrast-color, 205, 205, 205), .1); }
 .hrw-widget .hrw-badge-element { color: #fff; background: linear-gradient(135deg, var(--hrw-c1), var(--hrw-c2)); }
 body[data-theme*="Dark"] .hrw-widget .hrw-badge-element, body[data-theme*="dark"] .hrw-widget .hrw-badge-element { color: rgb(30, 30, 35); }
@@ -40,26 +43,26 @@ body[data-theme*="Dark"] .hrw-widget .hrw-badge-element, body[data-theme*="dark"
 /* ---------- Texte de l'horoscope ---------- */
 .hrw-widget .hrw-card { padding: 8px 10px; border-radius: 10px; border-left: 3px solid var(--hrw-c1);
     background: rgba(var(--contrast-color, 205, 205, 205), .07); }
-.hrw-widget .hrw-text { font-size: 12.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.hrw-widget .hrw-text { font-size: calc(12.5 * var(--hrw-u)); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .hrw-widget .hrw-text.hrw-none { font-style: italic; opacity: .6; }
 /* Texte limité à quelques lignes ; hrw-open : texte entier (bouton Lire la suite) */
 .hrw-widget .hrw-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
 .hrw-widget .hrw-clamp.hrw-open { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 .hrw-widget .hrw-tools { display: flex; justify-content: space-between; gap: 8px; }
-.hrw-widget .hrw-link { font-size: 11px; cursor: pointer; color: var(--hrw-c1); }
+.hrw-widget .hrw-link { font-size: calc(11 * var(--hrw-u)); cursor: pointer; color: var(--hrw-c1); }
 .hrw-widget .hrw-link:hover { text-decoration: underline; }
 .hrw-widget .hrw-swap { margin-left: auto; }
 
 /* ---------- Chance du jour : nombres en pastilles, couleur (pastille et nom) ---------- */
 .hrw-widget .hrw-lucky { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; border-radius: 10px;
     background: rgba(var(--contrast-color, 205, 205, 205), .07); }
-.hrw-widget .hrw-lucky-head { font-size: 12px; font-weight: bold; white-space: nowrap; }
+.hrw-widget .hrw-lucky-head { font-size: calc(12 * var(--hrw-u)); font-weight: bold; white-space: nowrap; }
 .hrw-widget .hrw-lucky-icon { color: rgb(235, 170, 20); }
 .hrw-widget .hrw-lucky-numbers { display: inline-flex; gap: 4px; }
 .hrw-widget .hrw-num { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; box-sizing: border-box;
-    font-size: 12px; font-weight: bold; color: #fff; background: linear-gradient(135deg, var(--hrw-c1), var(--hrw-c2)); }
+    font-size: calc(12 * var(--hrw-u)); font-weight: bold; color: #fff; background: linear-gradient(135deg, var(--hrw-c1), var(--hrw-c2)); }
 body[data-theme*="Dark"] .hrw-widget .hrw-num, body[data-theme*="dark"] .hrw-widget .hrw-num { color: rgb(30, 30, 35); }
-.hrw-widget .hrw-lucky-color { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 12px; }
+.hrw-widget .hrw-lucky-color { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: calc(12 * var(--hrw-u)); }
 .hrw-widget .hrw-color-dot { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(var(--contrast-color, 205, 205, 205), .25); }
 
 /* ---------- Lune et planète du jour ---------- */
@@ -69,20 +72,20 @@ body[data-theme*="Dark"] .hrw-widget .hrw-num, body[data-theme*="dark"] .hrw-wid
 .hrw-widget .hrw-moon-dark { fill: rgba(var(--contrast-color, 205, 205, 205), .18); stroke: rgba(var(--contrast-color, 205, 205, 205), .3); stroke-width: 1; }
 .hrw-widget .hrw-moon-lit { fill: rgb(250, 225, 140); }
 .hrw-widget .hrw-moon-texts { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.hrw-widget .hrw-moon-phase { font-size: 12px; font-weight: bold; }
-.hrw-widget .hrw-moon-sign { font-size: 11px; opacity: .7; }
-.hrw-widget .hrw-planet { margin-left: auto; padding: 3px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; background: rgba(var(--contrast-color, 205, 205, 205), .1); }
-.hrw-widget .hrw-moon-next { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 10.5px; opacity: .7; }
+.hrw-widget .hrw-moon-phase { font-size: calc(12 * var(--hrw-u)); font-weight: bold; }
+.hrw-widget .hrw-moon-sign { font-size: calc(11 * var(--hrw-u)); opacity: .7; }
+.hrw-widget .hrw-planet { margin-left: auto; padding: 3px 8px; border-radius: 10px; font-size: calc(12 * var(--hrw-u)); white-space: nowrap; background: rgba(var(--contrast-color, 205, 205, 205), .1); }
+.hrw-widget .hrw-moon-next { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: calc(10.5 * var(--hrw-u)); opacity: .7; }
 .hrw-widget .hrw-moon-next > span { white-space: nowrap; }
-.hrw-widget .hrw-moon-meaning { font-size: 11px; font-style: italic; opacity: .85; }
+.hrw-widget .hrw-moon-meaning { font-size: calc(11 * var(--hrw-u)); font-style: italic; opacity: .85; }
 
 /* ---------- Source ---------- */
-.hrw-widget .hrw-source { font-size: 10px; opacity: .55; text-align: right; }
+.hrw-widget .hrw-source { font-size: calc(10 * var(--hrw-u)); opacity: .55; text-align: right; }
 .hrw-widget .hrw-source a { color: inherit; text-decoration: underline; }
 .hrw-widget .hrw-source a:hover { color: var(--hrw-c1); }
 
 /* ---------- Mobile ---------- */
 .hrw-widget.hrw-mobile { min-width: 0; width: 100% !important; max-width: 100% !important; height: auto !important; box-sizing: border-box; }
-.hrw-mobile .hrw-text { font-size: 14px; }
+.hrw-mobile .hrw-text { font-size: calc(14 * var(--hrw-u)); }
 /* Dashboard : widget redimensionné plus petit que son contenu, défilement du contenu */
 .hrw-widget:not(.hrw-mobile) .hrw-body { max-height: calc(100% - 26px); overflow-y: auto; }
