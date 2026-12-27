@@ -27,7 +27,7 @@ body[data-theme*="Dark"] .hrw-widget.hrw-eau, body[data-theme*="dark"] .hrw-widg
 
 /* ---------- En-tête : image du signe, nom, dates, badges ---------- */
 .hrw-widget .hrw-hero { display: flex; align-items: center; gap: 10px; }
-.hrw-widget .hrw-art { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(52px, 19cqw, 96px); height: clamp(52px, 19cqw, 96px); border-radius: 50%;
+.hrw-widget .hrw-art { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(44px, 15cqw, 76px); height: clamp(44px, 15cqw, 76px); border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--hrw-c1) 18%, transparent) 0%, transparent 72%);
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hrw-c1) 35%, transparent); }
 .hrw-widget .hrw-img { width: 80%; height: 80%; object-fit: contain; }
