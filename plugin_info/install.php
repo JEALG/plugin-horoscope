@@ -94,6 +94,7 @@ function horoscope_update()
     log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 3/3 :/fg:───▶︎ ' . (__('Sauvegarde des équipements', __FILE__)));
     // Sauvegarde complète (postSave) : nouvelles commandes créées puis horoscope mis à jour pour les équipements actifs
     // Erreur d'un équipement (configuration incomplète, site indisponible) déjà ajoutée au log par le plugin : la mise à jour continue avec les suivants
+    horoscope_removeConstantCalcul();
     foreach (eqLogic::byType('horoscope') as $eq) {
         try {
             $eq->save();
@@ -179,6 +180,22 @@ function horoscope_removeLogicId($cmdDel)
         $cmd = $eqLogic->getCmd(null, $cmdDel);
         if (is_object($cmd)) {
             $cmd->remove();
+        }
+    }
+}
+
+// Correction du 27/12/2026 : formule de calcul réduite à un nombre (ex. "360", reste d'anciennes versions de la création des commandes) : la commande valait toujours ce nombre ; formule supprimée
+// Seul un nombre seul est supprimé : une formule de l'utilisateur (avec #value#, une autre commande ou une fonction) est conservée
+function horoscope_removeConstantCalcul()
+{
+    foreach (eqLogic::byType('horoscope') as $eqLogic) {
+        foreach ($eqLogic->getCmd('info') as $cmd) {
+            $calcul = trim((string) $cmd->getConfiguration('calculValueOffset', ''));
+            if ($calcul !== '' && is_numeric($calcul)) {
+                $cmd->setConfiguration('calculValueOffset', '');
+                $cmd->save(true);
+                log::add('horoscope', 'debug', '│ ───▶︎ ' . $eqLogic->getHumanName() . ' : ' . $cmd->getName() . ' : ' . __('formule de calcul incorrecte supprimée', __FILE__) . ' (' . $calcul . ')');
+            }
         }
     }
 }
