@@ -130,7 +130,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
                             <legend><i class="fas fa-cogs"></i> {{Paramètres spécifiques}}</legend>
                             <div class="form-group">
                                 <label class="col-sm-4 control-label">{{Signe du zodiaque}}
-                                    <sup><i class="fas fa-question-circle" title="{{Choisir un signe zodiaque}}"></i></sup>
+                                    <sup><i class="fas fa-question-circle" title="{{Choisir un signe du zodiaque}}"></i></sup>
                                 </label>
                                 <div class="col-sm-7">
                                     <select id="sel_signe" class="form-control eqLogicAttr" data-l1key="configuration" data-l2key="signe">

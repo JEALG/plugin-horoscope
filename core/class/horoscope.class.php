@@ -930,6 +930,6 @@ class horoscopeCmd extends cmd
             $eqLogic::logAdd('debug', ' ─────────▶︎ ' . __('Fin de l\'actualisation manuelle', __FILE__));
             return;
         }
-        $eqLogic::logAdd('debug', '| [WARNING] ' . __('Pas d\'action pour la commande execute', __FILE__) . ' : ' . $this->getLogicalId());
+        $eqLogic::logAdd('debug', '| [WARNING] ' . __('Pas d\'action pour la commande exécutée', __FILE__) . ' : ' . $this->getLogicalId());
     }
 }

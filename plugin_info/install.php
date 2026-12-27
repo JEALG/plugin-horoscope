@@ -78,7 +78,7 @@ function horoscope_update()
         }
     }
 
-    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 2/3 :/fg:───▶︎ ' . (__('Netoyage suite changement source', __FILE__)));
+    log::add('horoscope', 'debug', '│ :fg-warning:' . (__('Étape', __FILE__)) . ' 2/3 :/fg:───▶︎ ' . (__('Nettoyage suite au changement de source', __FILE__)));
     // Anciennes commandes des sites remplacés : RSS (Amour, Argent...), Astroo (horoscope hebdomadaire par décan), Sigastra (rubriques et notes)
     foreach (array('Amour', 'Argent', 'Santé', 'Travail', 'Famille', 'Viesociale', 'Nombredechance', 'Clindoeil', 'Citationdujour', 'date_hebdo', '1_DECAN', '2_DECAN', '3_DECAN', 'url_weekly', 'loveLine', 'workLine', 'energyLine', 'advice', 'love', 'work', 'energy') as $logicalId) {
         horoscope_removeLogicId($logicalId);
