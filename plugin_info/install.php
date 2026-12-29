@@ -20,13 +20,6 @@ require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 
 function horoscope_install()
 {
-    //Clef API    
-    jeedom::getApiKey('horoscope');
-    $pluginId = basename(realpath(__DIR__ . '/..'));
-    config::save('api', config::genKey(), $pluginId);
-    config::save("api::{$pluginId}::mode", 'disable');
-    config::save("api::{$pluginId}::restricted", 1);
-
     // Config CRON
     config::save('functionality::cron::enable', 1, 'horoscope');
 
@@ -38,11 +31,11 @@ function horoscope_install()
 
 function horoscope_update()
 {
-    // Clef API
-    jeedom::getApiKey('horoscope');
+    // Pas de clé API (aucune API plugin exposée) : purge d'une éventuelle clé existante
     $pluginId = basename(realpath(__DIR__ . '/..'));
-    config::save("api::{$pluginId}::mode", 'disable');
-    config::save("api::{$pluginId}::restricted", 1);
+    config::remove('api', $pluginId);
+    config::remove("api::{$pluginId}::mode");
+    config::remove("api::{$pluginId}::restricted");
 
     $cron = cron::byClassAndFunction('horoscope', 'pull');
     if (is_object($cron)) {
