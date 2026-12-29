@@ -171,11 +171,6 @@ class horoscope extends eqLogic
     }
 
     /*     * *********************Methode d'instance************************* */
-    public function refresh()
-    {
-        $this->getInformations();
-    }
-
     public function preInsert()
     {
         if ($this->getConfiguration('autorefresh') == '') {

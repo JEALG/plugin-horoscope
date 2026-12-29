@@ -31,11 +31,8 @@ function horoscope_install()
 
 function horoscope_update()
 {
-    // Pas de clé API (aucune API plugin exposée) : purge d'une éventuelle clé existante
-    $pluginId = basename(realpath(__DIR__ . '/..'));
-    config::remove('api', $pluginId);
-    config::remove("api::{$pluginId}::mode");
-    config::remove("api::{$pluginId}::restricted");
+    // Pas de clé API (aucune API plugin exposée) : purge d'une éventuelle clé héritée
+    horoscope_removeApiKey();
 
     $cron = cron::byClassAndFunction('horoscope', 'pull');
     if (is_object($cron)) {
@@ -94,6 +91,9 @@ function horoscope_update()
         } catch (Throwable $e) {
         }
     }
+
+    // Sécurité : si une clé API subsiste malgré la purge, la désactiver et la restreindre
+    horoscope_disableApiKey();
 }
 
 // Fonctions préfixées par l'id du plugin : pas de conflit avec les mêmes fonctions d'un autre plugin chargées dans le même processus PHP
@@ -161,10 +161,7 @@ function horoscope_remove()
         $cron->remove();
     }
     // Suppression Clef API
-    $pluginId = basename(realpath(__DIR__ . '/..'));
-    config::remove('api', $pluginId);
-    config::remove("api::{$pluginId}::mode");
-    config::remove("api::{$pluginId}::restricted");
+    horoscope_removeApiKey();
 }
 // Commande $cmdDel (logicalId) supprimée de tous les équipements
 function horoscope_removeLogicId($cmdDel)
@@ -190,5 +187,24 @@ function horoscope_removeConstantCalcul()
                 log::add('horoscope', 'debug', '│ ───▶︎ ' . $eqLogic->getHumanName() . ' : ' . $cmd->getName() . ' : ' . __('formule de calcul incorrecte supprimée', __FILE__) . ' (' . $calcul . ')');
             }
         }
+    }
+}
+
+// Purge d'une éventuelle clé API héritée (aucune API plugin exposée) : appelée au début de update et dans remove
+function horoscope_removeApiKey()
+{
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    config::remove('api', $pluginId);
+    config::remove("api::{$pluginId}::mode");
+    config::remove("api::{$pluginId}::restricted");
+}
+
+// Sécurité : si une clé API subsiste malgré la purge, la désactiver et la restreindre
+function horoscope_disableApiKey()
+{
+    $pluginId = basename(realpath(__DIR__ . '/..'));
+    if (config::byKey('api', $pluginId) !== '') {
+        config::save("api::{$pluginId}::mode", 'disable');
+        config::save("api::{$pluginId}::restricted", 1);
     }
 }
