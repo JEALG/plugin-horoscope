@@ -20,14 +20,14 @@ body[data-theme*="Dark"] .hrw-widget.hrw-eau, body[data-theme*="dark"] .hrw-widg
 
 /* ---------- Structure ---------- */
 .hrw-widget { min-width: 260px; }
-.hrw-widget .hrw-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; container-type: inline-size; } /* tailles en cqw : suivent la largeur de la tuile */
+.hrw-widget .hrw-body { padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; --hrw-w: 340px; } /* --hrw-w = largeur réelle mesurée en JS ; tailles en calc(... * var(--hrw-w)) */
 /* Taille du texte selon la largeur de la tuile : --hrw-u = environ 0.9 px pour un contenu de 340 px (texte de base de 10.5 à 12 px, progression douce : texte long) ; tailles du widget en calc(N * --hrw-u) */
-.hrw-widget .hrw-body { --hrw-u: calc(clamp(10.5px, 1.2cqw + 7px, 12px) / 12); }
+.hrw-widget .hrw-body { --hrw-u: calc(clamp(10.5px, calc(1.2/100 * var(--hrw-w)) + 7px, 12px) / 12); }
 .hrw-widget .hrw-body > * { font-size: calc(12 * var(--hrw-u)); }
 
 /* ---------- En-tête : image du signe, nom, dates, badges ---------- */
 .hrw-widget .hrw-hero { display: flex; align-items: center; gap: 10px; }
-.hrw-widget .hrw-art { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(44px, 15cqw, 76px); height: clamp(44px, 15cqw, 76px); border-radius: 50%;
+.hrw-widget .hrw-art { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: clamp(44px, calc(15/100 * var(--hrw-w)), 76px); height: clamp(44px, calc(15/100 * var(--hrw-w)), 76px); border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--hrw-c1) 18%, transparent) 0%, transparent 72%);
     box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--hrw-c1) 35%, transparent); }
 .hrw-widget .hrw-img { width: 80%; height: 80%; object-fit: contain; }

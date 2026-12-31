@@ -37,6 +37,18 @@
 			}
 			var root = document.querySelector('.eqLogic[data-eqLogic_uid="#uid#"]');
 			if (!root) return;
+			// Adaptation à la largeur réelle de la tuile : on mesure la largeur du contenu et on pilote --hrw-w
+			// (toutes les tailles en dépendent), sans dépendre des container queries CSS.
+			var hrwBody = root.querySelector('.hrw-body');
+			if (hrwBody) {
+				var hrwFit = function() {
+					var w = hrwBody.clientWidth;
+					if (!w) return;
+					hrwBody.style.setProperty('--hrw-w', w + 'px');
+				};
+				hrwFit();
+				if (window.ResizeObserver) new ResizeObserver(hrwFit).observe(hrwBody);
+			}
 			// Rafraîchir : exécute la commande "refresh" de l'équipement ; icône retirée si l'équipement n'a pas de commande "refresh"
 			var refresh = root.querySelector('.widget-name .refresh');
 			if (refresh) {
