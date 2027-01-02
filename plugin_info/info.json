@@ -12,7 +12,7 @@
 	"usage": "Il suffit de créer un équipement (de préférence le nom d'un signe du zodiaque) et de lui affecter le signe correspondant.<br/>Des petites phrases concernant son horoscope seront ensuite générées tous les jours.<br/>Depuis la dernière version, vous avez désormais accès à toutes les composantes du signe (Amour, Famille, Argent, Phrase de jour, ...).<br/>Cela permet de diversifier les messages TTS pour des personnes possédant le même signe du zodiaque par exemple.",
 	"licence": "AGPL",
 	"author": "JAG",
-	"require": "4.6",
+	"require": "4.5",
 	"os": {
 		"min": 12
 	},
@@ -31,7 +31,7 @@
 	"changelog": "https://jealg.github.io/documentation/plugin-horoscope/#language#/changelog",
 	"documentation": "https://jealg.github.io/documentation/plugin-horoscope/#language#/",
 	"changelog_beta": "https://jealg.github.io/documentation/plugin-horoscope/beta/#language#/changelog",
-	"documentation_beta": "https://jealg.github.io/documentation/plugin-horoscope/#language#/",
+	"documentation_beta": "https://jealg.github.io/documentation/plugin-horoscope/beta/#language#/doc",
 	"link": {
 		"forum": "https://community.jeedom.com/tag/plugin-horoscope"
 	},

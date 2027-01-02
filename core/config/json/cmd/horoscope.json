@@ -1,0 +1,204 @@
+{
+    // Commandes des équipements Horoscope, créées dans cet ordre par horoscope::createCommands (même format que les fichiers des plugins Rosée et Freebox_OS).
+    // Textes à traduire entre doubles accolades : traduits par translate::exec avec les traductions de ce fichier (core/i18n, clé plugins/horoscope/core/config/json/cmd/horoscope.json).
+    // Lignes commençant par // : commentaires, retirés avant la lecture (une virgule en fin de liste est acceptée).
+    //
+    // Clés d'une commande :
+    // - name : nom de la commande (texte à traduire)
+    // - logicalId : identifiant de la commande (ne jamais le changer sur une commande existante)
+    // - type : info ou action ; subtype : binary, numeric, string, other
+    // - template : widget de la commande (ex. core::line, horoscope::Signe zodiaque) ; unit : unité (commandes numériques)
+    // - generic_type : type générique (ex. GENERIC_INFO)
+    // - visible : commande affichée ; historized : commande historisée (jamais pour une commande string)
+    // - display : affichage de la commande
+    //   - icon : classes de l'icône
+    //   - lineBefore : retour à la ligne avant le widget
+    //   - iconName : afficher l'icône et le nom ; hideName : nom masqué sur le widget
+    // - configuration : configuration de la commande
+    //   - min / max : valeurs minimale et maximale (commandes numériques)
+    //   - repeat : répétition des valeurs identiques "jamais" (true), false = "toujours"
+    //   - calcul : formule de calcul (ex. #value#*100) ; historizeRound : arrondi de l'historique
+    // - horoscope : réglages propres au plugin (n'existent pas dans Jeedom)
+    //   - calculs : types d'horoscope (configuration type_horoscope de l'équipement) qui créent la commande
+    //   - variant_cmd : valeurs remplaçant celles de la commande pour un type d'horoscope, mêmes clés et mêmes blocs
+    // L'ordre des commandes suit ce fichier. Réglages de création seulement : une commande existante n'est jamais modifiée.
+    "commands": [
+        {
+            "name": "{{Signe du zodiaque}}",
+            "logicalId": "signe",
+            "type": "info",
+            "subtype": "string",
+            "template": "horoscope::Signe zodiaque",
+            "visible": true,
+            "display": {"iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Date Horoscope}}",
+            "logicalId": "date",
+            "type": "info",
+            "subtype": "string",
+            "generic_type": "GENERIC_INFO",
+            "visible": false,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Horoscope}}",
+            "logicalId": "horoscope",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Horoscope traduit}}",
+            "logicalId": "horoscope_FR",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Nombres de chance}}",
+            "logicalId": "lucky_numbers",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Couleur de chance}}",
+            "logicalId": "lucky_color",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Code couleur de chance}}",
+            "logicalId": "lucky_color_hex",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": false,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Phase de la lune}}",
+            "logicalId": "moon_phase",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Lune éclairée}}",
+            "logicalId": "moon_illumination",
+            "type": "info",
+            "subtype": "numeric",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "unit": "%",
+            "configuration": {"min": 0, "max": 100},
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Phase de la lune (numérique)}}",
+            "logicalId": "moon_phase_value",
+            "type": "info",
+            "subtype": "numeric",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "configuration": {"min": 0, "max": 1},
+            "visible": false,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Signe de la lune}}",
+            "logicalId": "moon_sign",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Signification de la lune}}",
+            "logicalId": "moon_meaning",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Prochaine pleine lune}}",
+            "logicalId": "moon_next_full",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Prochaine nouvelle lune}}",
+            "logicalId": "moon_next_new",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{Planète du jour}}",
+            "logicalId": "planet_day",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": true,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        },
+        {
+            "name": "{{URL du site Horoscope}}",
+            "logicalId": "url",
+            "type": "info",
+            "subtype": "string",
+            "template": "core::line",
+            "generic_type": "GENERIC_INFO",
+            "visible": false,
+            "display": {"lineBefore": true, "iconName": true},
+            "horoscope": {"calculs": ["APIastroway_daily", "APIastroway_weekly", "APIastroway_monthly", "freehoroscopeapi_daily", "freehoroscopeapi_weekly", "freehoroscopeapi_monthly"]}
+        }
+    ]
+}
